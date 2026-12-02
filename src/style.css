@@ -20,3 +20,59 @@ body {
 #recorrido {
   height: 400vh;
 }
+
+/* ------------------------------------------------------------
+   Frases
+   ------------------------------------------------------------ */
+
+.poema {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(90vw, 34rem);
+  text-align: center;
+  pointer-events: none; /* los clics pasan al canvas */
+
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1.2rem, 2.6vw, 1.75rem);
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+}
+
+.poema.atardecer {
+  top: 13vh;
+  color: #fff3e0;
+  text-shadow: 0 1px 14px rgba(90, 30, 40, 0.6);
+}
+
+.poema.estrellas {
+  top: 36vh;
+  color: #e6ebff;
+  text-shadow: 0 0 16px rgba(150, 170, 255, 0.35);
+}
+
+/* cada verso entra subiendo un poco y apareciendo */
+.verso {
+  display: block;
+  opacity: 0;
+  transform: translateY(0.5em);
+  transition: opacity 1.8s ease, transform 1.8s ease;
+}
+
+.poema.visible .verso {
+  opacity: 1;
+  transform: none;
+}
+
+/* al irse, todos los versos a la vez y algo más rápido */
+.poema:not(.visible) .verso {
+  transition-duration: 1.4s;
+  transition-delay: 0s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verso {
+    transform: none;
+  }
+}

@@ -3,7 +3,7 @@ import {
 } from '../config'
 import { ctx, estado } from '../estado'
 import { hexARgb, mezclar, rgbATexto } from '../lib/color'
-import { fuegoX, pulsoFuego } from './hoguera'
+import { fuegoX, pulsoFuego, vigor } from './hoguera'
 import { LUZ_FUEGO } from './paleta'
 
 const PIERNA_COLOR = '#120e16'
@@ -23,7 +23,7 @@ export function dibujarPiernas(desplazamiento: number) {
   const r = (RODILLA_ANCHO * escala) / 2
 
   const cx = fuegoX()
-  const brillo = 0.75 + pulsoFuego() * 0.25
+  const brillo = (0.75 + pulsoFuego() * 0.25) * (0.15 + 0.85 * vigor())
 
   for (const lado of [-1, 1]) {
     for (let f = 0; f < MUSLO_LARGO; f++) {

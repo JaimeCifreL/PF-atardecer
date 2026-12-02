@@ -79,6 +79,12 @@ export const COLORES_FUEGO = ['#a8281a', '#e8601e', '#ffa838', '#ffe9a0']
 
 export const CHISPAS_POR_SEGUNDO = 7
 export const MAX_CHISPAS = 40
+export const CHISPAS_AL_AVIVAR = 30
+
+// Cuánto dura encendida (segundos) y qué parte final es la agonía (la llama se apaga poco a poco).
+// Para probar sin esperar 25 minutos: abre la web con ?duracion=60 (en segundos).
+export const HOGUERA_DURACION = 25 * 60
+export const HOGUERA_AGONIA = 0.2   // el último 20%: 5 de los 25 minutos
 
 // ------------------------------------------------------------
 // Piernas (lo más cercano)

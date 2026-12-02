@@ -1,13 +1,68 @@
 import {
   ALTO, FUEGO_SUELO, FUEGO_X, FUEGO_CELDA, FUEGO_ANCHO, FUEGO_ALTO, MAX_CALOR,
   FUEGO_FPS, NUM_RAMAS, NUM_PIEDRAS, COLORES_FUEGO, CHISPAS_POR_SEGUNDO, MAX_CHISPAS,
+  CHISPAS_AL_AVIVAR, HOGUERA_DURACION, HOGUERA_AGONIA,
 } from '../config'
 import { ctx, estado } from '../estado'
+import { hexARgb, mezclar, rgbATexto } from '../lib/color'
 import { elipse, linea } from '../lib/formas'
-import { azar } from '../lib/ruido'
+import { azar, clamp01 } from '../lib/ruido'
 
 export function fuegoX() {
   return Math.round(estado.ancho / 2 + FUEGO_X)
+}
+
+// ------------------------------------------------------------
+// Vida de la hoguera
+// ------------------------------------------------------------
+// Guardamos el momento en que se encendió (Date.now(), en milisegundos) en
+// localStorage, así la hoguera sigue su curso aunque cierres la pestaña.
+
+const CLAVE = 'hoguera:encendidaEn'
+
+// ?duracion=60 en la URL acorta la vida del fuego para probar
+const duracion = Number(new URLSearchParams(location.search).get('duracion')) || HOGUERA_DURACION
+const agonia = duracion * HOGUERA_AGONIA
+
+function leerEncendido() {
+  try {
+    const guardado = Number(localStorage.getItem(CLAVE))
+    return guardado > 0 ? guardado : null
+  } catch {
+    return null  // navegación privada o almacenamiento bloqueado
+  }
+}
+
+function guardarEncendido(ms: number) {
+  try {
+    localStorage.setItem(CLAVE, String(ms))
+  } catch {
+    // si no se puede guardar, simplemente no se recuerda entre visitas
+  }
+}
+
+let encendidaEn = leerEncendido() ?? Date.now()
+guardarEncendido(encendidaEn)
+
+// 1 = fuego vivo … 0 = apagado. Solo baja durante la agonía final.
+export function vigor() {
+  const restante = duracion - (Date.now() - encendidaEn) / 1000
+  return clamp01(restante / agonia)
+}
+
+export function avivar() {
+  encendidaEn = Date.now()
+  guardarEncendido(encendidaEn)
+  for (let i = 0; i < CHISPAS_AL_AVIVAR && chispas.length < MAX_CHISPAS * 2; i++) {
+    chispas.push(nuevaChispa(true))
+  }
+}
+
+// ¿Está el punto (en píxeles de arte) sobre la hoguera?
+export function puntoEnHoguera(x: number, y: number, desplazamiento: number) {
+  const suelo = FUEGO_SUELO + desplazamiento
+  const techo = suelo - FUEGO_ALTO * FUEGO_CELDA
+  return Math.abs(x - fuegoX()) <= 45 && y >= techo && y <= suelo + 22
 }
 
 function fps() {
@@ -29,10 +84,13 @@ const calor = new Uint8Array(FUEGO_ANCHO * FUEGO_ALTO)
 let ultimoPaso = -1
 
 function avanzarFuego() {
-  // brasas: la fila de abajo, más caliente en el centro
+  const fuerza = vigor()
+
+  // brasas: la fila de abajo, más caliente en el centro.
+  // Al morir, las brasas se enfrían y la llama se hace más baja y estrecha.
   for (let x = 0; x < FUEGO_ANCHO; x++) {
     const d = Math.abs(x - (FUEGO_ANCHO - 1) / 2) / (FUEGO_ANCHO / 2)
-    const brasa = MAX_CALOR * (1 - d * d) * (0.8 + Math.random() * 0.2)
+    const brasa = MAX_CALOR * (1 - d * d) * (0.8 + Math.random() * 0.2) * fuerza
     calor[(FUEGO_ALTO - 1) * FUEGO_ANCHO + x] = Math.round(brasa)
   }
 
@@ -52,6 +110,7 @@ export function actualizarFuego() {
   const paso = Math.floor(estado.tiempo * fps())
   if (paso !== ultimoPaso) {
     avanzarFuego()
+    actualizarBrasas()
     ultimoPaso = paso
   }
 }
@@ -109,9 +168,21 @@ export function dibujarHoguera(desplazamiento: number) {
     ctx.fillStyle = '#3e2616'
     linea(ctx, cx + dx * 4, cy + dy * 4, cx + dx * largo, cy + dy * largo, 3)
 
-    ctx.fillStyle = '#e8601e'
+    ctx.fillStyle = colorBrasas
     linea(ctx, cx + dx * 4, cy + dy * 4, cx + dx * 12, cy + dy * 12, 2)
   }
+}
+
+const BRASA_VIVA = hexARgb('#e8601e')
+const BRASA_FRIA = hexARgb('#5a2414')
+
+// las puntas de las ramas: naranja vivo, que se apaga con el fuego
+// (pero sigue latiendo un poco, como las brasas de verdad)
+let colorBrasas = rgbATexto(BRASA_VIVA)
+
+function actualizarBrasas() {
+  const latido = 0.15 * pulsoFuego()
+  colorBrasas = rgbATexto(mezclar(BRASA_FRIA, BRASA_VIVA, clamp01(0.2 + 0.8 * vigor() + latido)))
 }
 
 // ------------------------------------------------------------
@@ -133,13 +204,14 @@ type Chispa = {
 const chispas: Chispa[] = []
 let pendientes = 0  // fracción de chispa acumulada entre fotogramas
 
-function nuevaChispa(): Chispa {
+// `fuerte`: las del estallido al avivar, más abiertas y rápidas
+function nuevaChispa(fuerte = false): Chispa {
   const duracion = 1 + Math.random() * 1.5
   return {
     x: (Math.random() - 0.5) * 30,
-    y: -20 - Math.random() * 30,
-    vx: (Math.random() - 0.5) * 10,
-    vy: -(25 + Math.random() * 30),
+    y: fuerte ? -5 - Math.random() * 15 : -20 - Math.random() * 30,
+    vx: (Math.random() - 0.5) * (fuerte ? 50 : 10),
+    vy: -(25 + Math.random() * 30) * (fuerte ? 1.8 : 1),
     vida: duracion,
     duracion,
     fase: Math.random() * Math.PI * 2,
@@ -151,7 +223,7 @@ export function actualizarChispas() {
 
   // nacer: a un ritmo fijo por segundo, sea cual sea el refresco de la pantalla
   if (!estado.reducirMovimiento) {
-    pendientes += dt * CHISPAS_POR_SEGUNDO
+    pendientes += dt * CHISPAS_POR_SEGUNDO * vigor()
     while (pendientes >= 1 && chispas.length < MAX_CHISPAS) {
       chispas.push(nuevaChispa())
       pendientes -= 1

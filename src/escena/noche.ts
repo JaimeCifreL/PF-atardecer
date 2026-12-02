@@ -3,7 +3,7 @@ import { ctx, estado } from '../estado'
 import { rgbATexto } from '../lib/color'
 import { elipse } from '../lib/formas'
 import { clamp01 } from '../lib/ruido'
-import { fuegoX, pulsoFuego } from './hoguera'
+import { fuegoX, pulsoFuego, vigor } from './hoguera'
 import { NOCHE } from './paleta'
 
 // canvas invisible donde preparamos la oscuridad con su agujero de luz
@@ -26,7 +26,9 @@ export function dibujarNoche(desplazamiento: number) {
 
   const cx = fuegoX()
   const cy = FUEGO_SUELO + desplazamiento - 6
-  const escala = 1 + (pulsoFuego() - 0.5) * 0.12
+  const fuerza = vigor()
+  // la luz palpita con la llama y se encoge cuando el fuego muere (queda el brillo de las brasas)
+  const escala = (1 + (pulsoFuego() - 0.5) * 0.12) * (0.3 + 0.7 * fuerza)
 
   // 1. capa de noche
   sctx.globalCompositeOperation = 'source-over'
@@ -47,7 +49,7 @@ export function dibujarNoche(desplazamiento: number) {
   ctx.drawImage(sombra, 0, 0)
 
   // 4. tinte cálido
-  ctx.globalAlpha = 0.18 * (nivel / OSCURIDAD_MAX)
+  ctx.globalAlpha = 0.18 * (nivel / OSCURIDAD_MAX) * fuerza
   ctx.fillStyle = '#ff7a2a'
   elipse(ctx, cx, cy, 90 * escala, 45 * escala)
 

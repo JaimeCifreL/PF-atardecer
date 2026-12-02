@@ -10,8 +10,10 @@ import { montana } from './escena/montanas'
 import { dibujarBarco, dibujarFarolBarco, dibujarMar } from './escena/mar'
 import { dibujarPlaya } from './escena/playa'
 import {
-  actualizarChispas, actualizarFuego, dibujarChispas, dibujarHoguera, dibujarLlamas,
+  actualizarChispas, actualizarFuego, avivar, dibujarChispas, dibujarHoguera, dibujarLlamas,
+  puntoEnHoguera,
 } from './escena/hoguera'
+import { actualizarPoemas } from './poema'
 import { dibujarNoche, redimensionarNoche } from './escena/noche'
 import { dibujarPiernas } from './escena/piernas'
 
@@ -87,6 +89,7 @@ function bucle(ms: number) {
   actualizarCamara()
   actualizarFuego()
   actualizarChispas()
+  actualizarPoemas()
   dibujar()
 
   requestAnimationFrame(bucle)
@@ -108,6 +111,27 @@ const menosMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)')
 estado.reducirMovimiento = menosMovimiento.matches
 menosMovimiento.addEventListener('change', (e) => {
   estado.reducirMovimiento = e.matches
+})
+
+// ------------------------------------------------------------
+// Avivar la hoguera con un clic (o un toque en el móvil)
+// ------------------------------------------------------------
+
+// ¿El punto de la pantalla (en píxeles CSS) cae sobre la hoguera?
+// El canvas está estirado a toda la ventana: basta una regla de tres
+// para pasar a píxeles de arte.
+function sobreHoguera(e: MouseEvent) {
+  const x = (e.clientX / window.innerWidth) * estado.ancho
+  const y = (e.clientY / window.innerHeight) * ALTO
+  return puntoEnHoguera(x, y, Math.round(-estado.camY * FUEGO_V))
+}
+
+canvas.addEventListener('click', (e) => {
+  if (sobreHoguera(e)) avivar()
+})
+
+canvas.addEventListener('mousemove', (e) => {
+  canvas.style.cursor = sobreHoguera(e) ? 'pointer' : ''
 })
 
 history.scrollRestoration = 'manual'
