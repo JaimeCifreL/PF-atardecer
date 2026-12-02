@@ -1,0 +1,11 @@
+Escena interactiva en pixel art procedural: del cielo estrellado al atardecer y a una hoguera en la playa, con efecto parallax al hacer scroll.
+
+Web desarrollada con TypeScript y Canvas 2D sin librerías gráficas ni imágenes: cada elemento (cielo, montañas, mar, playa, fuego, piernas) se genera por código a partir de ruido, degradados por bandas y formas dibujadas píxel a píxel.
+
+Incluye cámara con suavizado independiente de los FPS, ciclo día–noche según el scroll, luna, estrella fugaz, gaviotas y un barco a la deriva, y un fuego simulado por celdas de calor que ilumina la escena mediante una capa de oscuridad recortada.
+
+La hoguera dura 25 minutos y se va apagando poco a poco; un clic sobre la llama la aviva. Al detenerse en el atardecer o en las estrellas aparecen frases verso a verso, cargadas desde archivos JSON. Respeta la preferencia de reducir movimiento y se adapta a móvil.
+
+Tecnologías: [TypeScript, Canvas, Vite, HTML, CSS]
+
+**Objetivo:** aprender las bases de TypeScript y de los gráficos en la web construyendo, desde cero, una escena tranquila para mirar.
