@@ -4,15 +4,19 @@
   box-sizing: border-box;
 }
 
+body {
+  background: #0b0a20;
+}
+
 #escena {
   position: fixed;
   inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh; /* en móvil, el alto real visible aunque aparezca o se esconda la barra del navegador */
   image-rendering: pixelated;
-} 
+}
 
 #recorrido {
   height: 400vh;
-
 }
