@@ -4,19 +4,17 @@ import { INICIO } from './config'
 import { estado } from './estado'
 
 // Frases que aparecen verso a verso según hacia dónde miras.
-// El texto es HTML normal encima del canvas (no pixel art): así se lee nítido
-// y la tipografía puede ser la de un poema. Las animaciones las hace el CSS:
-// aquí solo decidimos qué frase toca y cuándo añadir o quitar la clase `visible`.
+// El texto es HTML normal encima del canvas
 
-const ESPERA_AL_ENTRAR = 0.8   // segundos en la zona antes de mostrar nada (evita parpadeos al pasar de largo)
+const ESPERA_AL_ENTRAR = 0.8   // segundos en la zona antes de mostrar nad
 const PAUSA_ENTRE_FRASES = 2.5
-const FUNDIDO_SALIDA = 1.4     // debe coincidir con la duración de salida en el CSS
-const RETRASO_POR_VERSO = 0.9  // cada verso aparece un poco después que el anterior
+const FUNDIDO_SALIDA = 1.4
+const RETRASO_POR_VERSO = 0.9
 
 type Zona = {
   el: HTMLElement
   frases: string[]
-  bolsa: string[]          // las que quedan por salir en esta vuelta
+  bolsa: string[]
   ultima: string
   enZona: () => boolean
   dentroDesde: number | null
@@ -73,8 +71,6 @@ function mostrar(z: Zona) {
     return verso
   }))
 
-  // Leer offsetWidth obliga al navegador a "pintar" los versos invisibles
-  // antes de añadir `visible`; si no, no habría transición.
   void z.el.offsetWidth
   z.el.classList.add('visible')
 
